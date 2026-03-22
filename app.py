@@ -417,6 +417,61 @@ async def _margin_finmind(code: str, start_date: str = "") -> dict:
 # ═══════════════════════════════════════════════════════
 # 1. 股價
 # ═══════════════════════════════════════════════════════
+
+async def _prices_finmind_all() -> List[dict]:
+    """FinMind TaiwanStockPrice — 批次查主要股票（境外 IP 備用）"""
+    # 主要上市股票清單（市值前100）
+    MAJOR_CODES = [
+        "2330","2317","2454","2881","2882","2412","1301","1303","2002","2308",
+        "3008","2886","2303","2382","6505","2891","2892","2357","3711","2395",
+        "4938","2379","2345","2409","3037","2498","2207","2301","2323","2327",
+        "2376","2377","2385","2408","2448","2474","2492","2542","2543","2603",
+        "2609","2615","2618","2633","2634","2637","2639","2641","2642","2645",
+        "2801","2812","2820","2834","2836","2838","2845","2849","2850","2851",
+        "2855","2867","2880","2883","2884","2885","2887","2888","2890","2897",
+        "2912","3034","3045","3231","3474","3481","3673","4904","4958","5854",
+        "6176","6239","6269","6278","6415","6446","6533","6669","8008","9910",
+        "2393","2393","2352","2353","2356","2358","1590","2002","2006","2014",
+    ]
+    # 取最近3天確保有資料
+    start = (datetime.now() - timedelta(days=5)).strftime("%Y-%m-%d")
+    end   = datetime.now().strftime("%Y-%m-%d")
+
+    results = []
+    # 每次查5支，批次處理節省用量
+    batch_size = 5
+    for i in range(0, min(len(MAJOR_CODES), 80), batch_size):
+        batch = MAJOR_CODES[i:i+batch_size]
+        tasks = [finmind_get("TaiwanStockPrice", data_id=code,
+                              start_date=start, end_date=end) for code in batch]
+        batch_results = await asyncio.gather(*tasks, return_exceptions=True)
+        for j, code in enumerate(batch):
+            rows = batch_results[j]
+            if isinstance(rows, Exception) or not rows:
+                continue
+            # 取最新一筆
+            rows_sorted = sorted(rows, key=lambda r: str(r.get("date","")))
+            r    = rows_sorted[-1]
+            prev = to_float(rows_sorted[-2]["close"]) if len(rows_sorted) > 1 else to_float(r["close"])
+            close = to_float(r.get("close"))
+            if close <= 0: continue
+            chg  = round(close - prev, 2)
+            results.append({
+                "code":       code,
+                "name":       r.get("stock_id",""),
+                "open":       to_float(r.get("open")),
+                "high":       to_float(r.get("max")),
+                "low":        to_float(r.get("min")),
+                "close":      close,
+                "change":     chg,
+                "change_pct": round(chg / prev * 100, 2) if prev else 0,
+                "volume":     to_int(r.get("Trading_Volume")),
+                "turnover":   to_int(r.get("Trading_money")),
+                "date":       str(r.get("date",""))[:10],
+            })
+        await asyncio.sleep(0.2)
+    return results
+
 async def _prices_all() -> List[dict]:
     """TWSE Open API — 全市場收盤"""
     raw = await get_json("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL", timeout=12)
@@ -949,16 +1004,32 @@ async def api_indices():
 
 @app.get("/api/prices", tags=["股價"], summary="全市場收盤股價")
 async def api_prices():
-    """TWSE Open API — 全部上市股票收盤資料。快取: 盤中60秒 / 收盤後10分鐘"""
+    """股價資料：TWSE Open API（台灣IP）→ FinMind（境外IP備援）"""
     ttl = 60 if is_market_open() else 600
     if c := cache.get("prices", ttl): return c
+
+    # 先試 TWSE（速度快，台灣IP可用）
     try:
         data = await _prices_all()
-        res  = ok(data, "TWSE Open API")
-        cache.set("prices", res)
-        return res
+        if data and len(data) > 100:   # 確認有足夠資料
+            res = ok(data, "TWSE Open API")
+            cache.set("prices", res)
+            return res
     except Exception as e:
-        fail(f"股價 API 失敗: {e}")
+        log.info(f"TWSE Open API 失敗（可能境外IP），改用 FinMind: {e}")
+
+    # TWSE 失敗 → FinMind 備援（境外部署時使用）
+    if FINMIND_TOKEN:
+        try:
+            data = await _prices_finmind_all()
+            if data:
+                res = ok(data, "FinMind TaiwanStockPrice")
+                cache.set("prices", res)
+                return res
+        except Exception as e:
+            log.warning(f"FinMind 股價也失敗: {e}")
+
+    fail("股價 API 暫時無法取得，請稍後再試")
 
 @app.get("/api/realtime", tags=["股價"], summary="盤中即時報價")
 async def api_realtime(codes: str = Query(..., description="代號，逗號分隔 e.g. 2330,2317")):
