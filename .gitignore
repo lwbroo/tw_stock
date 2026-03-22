@@ -1,0 +1,13 @@
+# 保護敏感資料，不上傳 GitHub
+.env
+model_weights.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+
+# macOS
+.DS_Store

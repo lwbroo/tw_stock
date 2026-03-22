@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<!-- saved from url=(0055)file:///Users/kurtchiang/Downloads/twse_pro_live_8.html -->
+<html lang="zh-TW"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台股 PRO · Live</title>
+<link href="./台股 PRO · Live_files/css2" rel="stylesheet">
+<script src="./台股 PRO · Live_files/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#080b10;--surface:#0d1117;--surface2:#131920;--surface3:#1a2230;
+  --border:#1c2535;--border2:#243040;
+  --text:#d0dcea;--text2:#6b7fa0;--text3:#384558;
+  --up:#00e599;--up-dim:rgba(0,229,153,.1);--up-b:rgba(0,229,153,.25);
+  --down:#ff4060;--down-dim:rgba(255,64,96,.1);--down-b:rgba(255,64,96,.25);
+  --flat:#7a90b0;
+  --accent:#3d8ef8;--accent2:#6a5af9;
+  --gold:#f0a830;--gold-dim:rgba(240,168,48,.12);
+  --fire:#ff6b35;--fire-dim:rgba(255,107,53,.12);
+  --purple:#a855f7;--purple-dim:rgba(168,85,247,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-serif;font-size:13px;min-height:100vh;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+header{display:flex;align-items:center;justify-content:space-between;padding:11px 20px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:200;gap:10px;flex-wrap:wrap;}
+.logo{display:flex;align-items:center;gap:9px;flex-shrink:0;}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;color:#fff;box-shadow:0 0 18px rgba(61,142,248,.3);}
+.logo-text{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;letter-spacing:2px;}
+.logo-sub{font-size:9px;color:var(--text2);letter-spacing:1.5px;font-family:'JetBrains Mono',monospace;}
+.nav{display:flex;gap:3px;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:3px;}
+.ntab{padding:5px 13px;border-radius:5px;font-size:11px;font-family:'JetBrains Mono',monospace;cursor:pointer;color:var(--text2);border:none;background:none;transition:all .2s;white-space:nowrap;}
+.ntab.active{background:var(--surface2);color:var(--text);border:1px solid var(--border2);}
+.ntab.fire.active{background:var(--fire-dim);border-color:var(--fire);color:var(--fire);}
+.ntab.fire{color:var(--fire);}
+.ntab:hover:not(.active){color:var(--text);}
+.header-right{display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.timebox{text-align:right;}
+.timemain{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;}
+.timesub{font-size:9px;color:var(--text2);font-family:'JetBrains Mono',monospace;}
+.mstatus{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:10px;font-family:'JetBrains Mono',monospace;font-weight:700;}
+.mstatus.open{background:var(--up-dim);border:1px solid var(--up-b);color:var(--up);}
+.mstatus.closed{background:var(--down-dim);border:1px solid var(--down-b);color:var(--down);}
+.sdot{width:5px;height:5px;border-radius:50%;background:currentColor;animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* API connection banner */
+.api-banner{display:flex;align-items:center;justify-content:space-between;padding:8px 20px;font-size:10px;font-family:'JetBrains Mono',monospace;}
+.api-banner.connected{background:var(--up-dim);border-bottom:1px solid var(--up-b);color:var(--up);}
+.api-banner.disconnected{background:var(--down-dim);border-bottom:1px solid var(--down-b);color:var(--down);}
+.api-banner.connecting{background:var(--gold-dim);border-bottom:1px solid rgba(240,168,48,.25);color:var(--gold);}
+.reconbtn{background:none;border:1px solid currentColor;border-radius:4px;padding:2px 8px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:10px;color:inherit;transition:all .2s;}
+.reconbtn:hover{opacity:.8;}
+
+.idxbar{display:grid;grid-template-columns:repeat(4,1fr);background:var(--border);gap:1px;border-bottom:2px solid var(--border);}
+.idxcard{background:var(--surface);padding:11px 16px;}
+.idxname{font-size:9px;letter-spacing:1.5px;color:var(--text2);font-family:'JetBrains Mono',monospace;text-transform:uppercase;margin-bottom:3px;}
+.idxval{font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:700;margin-bottom:2px;}
+.idxchg{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;}
+.idxchg.up{color:var(--up);}.idxchg.down{color:var(--down);}.idxchg.flat{color:var(--flat);}
+
+.page{display:none;}.page.active{display:block;}
+
+/* Market page */
+.mktlayout{display:grid;grid-template-columns:1fr 290px;min-height:calc(100vh - 180px);}
+.mktmain{border-right:1px solid var(--border);}
+.paneltop{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border);gap:8px;flex-wrap:wrap;}
+.ptitle{font-size:10px;letter-spacing:2px;color:var(--text2);font-family:'JetBrains Mono',monospace;text-transform:uppercase;}
+.filters{display:flex;gap:3px;flex-wrap:wrap;}
+.ftab{padding:4px 9px;border-radius:4px;font-size:10px;font-family:'JetBrains Mono',monospace;cursor:pointer;color:var(--text2);border:none;background:var(--bg);transition:all .2s;}
+.ftab.active{background:var(--surface3);color:var(--text);border:1px solid var(--border2);}
+.srow{display:flex;align-items:center;gap:7px;padding:9px 16px;background:var(--surface);border-bottom:1px solid var(--border);}
+.sinput{flex:1;background:var(--bg);border:1px solid var(--border2);border-radius:6px;padding:6px 11px;color:var(--text);font-size:12px;outline:none;transition:border-color .2s;}
+.sinput::placeholder{color:var(--text3);}.sinput:focus{border-color:var(--accent);}
+.rbtn{background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:6px 11px;color:var(--text2);cursor:pointer;font-size:10px;font-family:'JetBrains Mono',monospace;transition:all .2s;display:flex;align-items:center;gap:4px;white-space:nowrap;}
+.rbtn:hover{background:var(--border2);color:var(--text);}
+.spin{animation:spinf .8s linear infinite;}
+@keyframes spinf{to{transform:rotate(360deg)}}
+.stbl{width:100%;border-collapse:collapse;}
+.stbl thead th{padding:7px 12px;text-align:left;font-size:9px;letter-spacing:1.5px;color:var(--text3);font-family:'JetBrains Mono',monospace;text-transform:uppercase;border-bottom:1px solid var(--border);background:var(--bg);cursor:pointer;user-select:none;transition:color .2s;white-space:nowrap;}
+.stbl thead th:hover{color:var(--text2);}.stbl thead th.sorted{color:var(--accent);}
+.stbl tbody tr{border-bottom:1px solid var(--border);transition:background .15s;cursor:pointer;}
+.stbl tbody tr:hover{background:var(--surface2);}
+.stbl td{padding:9px 12px;font-family:'JetBrains Mono',monospace;font-size:12px;white-space:nowrap;}
+.scode{font-weight:700;color:var(--accent);font-size:12px;}
+.sname{font-family:'Noto Sans TC',sans-serif;font-size:10px;color:var(--text2);margin-top:1px;}
+.pcell.up{color:var(--up);font-weight:700;font-size:13px;}
+.pcell.down{color:var(--down);font-weight:700;font-size:13px;}
+.pcell.flat{color:var(--flat);font-weight:700;font-size:13px;}
+.ccell{display:flex;flex-direction:column;gap:1px;}
+.ccell .ca{font-weight:600;font-size:12px;}.ccell .cp{font-size:10px;opacity:.85;}
+.up .ca,.up .cp{color:var(--up);}.down .ca,.down .cp{color:var(--down);}.flat .ca,.flat .cp{color:var(--flat);}
+.vcell{color:var(--text2);font-size:11px;}
+.sparkbar{display:flex;align-items:flex-end;gap:2px;height:20px;}
+.sparkbar span{display:block;width:3px;border-radius:1px 1px 0 0;}
+.starbtn{background:none;border:none;cursor:pointer;font-size:12px;padding:2px;border-radius:3px;color:var(--text3);transition:all .2s;}
+.starbtn.starred{color:var(--gold);}.starbtn:hover{transform:scale(1.3);}
+@keyframes fup{0%{background:var(--up-dim)}100%{background:transparent}}
+@keyframes fdown{0%{background:var(--down-dim)}100%{background:transparent}}
+.flash-up{animation:fup .8s ease-out;}.flash-down{animation:fdown .8s ease-out;}
+.fcell{font-size:11px;font-weight:600;}
+.fcell.buy{color:var(--up);}.fcell.sell{color:var(--down);}.fcell.neutral{color:var(--flat);}
+.wlpanel{background:var(--surface);display:flex;flex-direction:column;}
+.wlhdr{padding:12px 13px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:7px;}
+.wltitle{font-size:10px;letter-spacing:2px;color:var(--text2);font-family:'JetBrains Mono',monospace;text-transform:uppercase;}
+.wlform{display:flex;gap:5px;}
+.wlinput{flex:1;background:var(--bg);border:1px solid var(--border2);border-radius:6px;padding:6px 8px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:11px;outline:none;transition:border-color .2s;}
+.wlinput::placeholder{color:var(--text3);}.wlinput:focus{border-color:var(--accent);}
+.addbtn{background:var(--accent);border:none;border-radius:6px;padding:6px 10px;color:#fff;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.wlbody{flex:1;overflow-y:auto;}
+.wlitem{display:flex;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border);transition:background .15s;cursor:pointer;gap:7px;}
+.wlitem:hover{background:var(--surface2);}
+.wlinfo{flex:1;min-width:0;}
+.wlcode{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;color:var(--accent);}
+.wlname{font-size:10px;color:var(--text2);}
+.wlr{text-align:right;}
+.wlpv{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;}
+.wlpc{font-family:'JetBrains Mono',monospace;font-size:10px;}
+.wlitem.up .wlpv,.wlitem.up .wlpc{color:var(--up);}
+.wlitem.down .wlpv,.wlitem.down .wlpc{color:var(--down);}
+.wlitem.flat .wlpv,.wlitem.flat .wlpc{color:var(--flat);}
+.rmbtn{background:none;border:none;cursor:pointer;color:var(--text3);font-size:12px;padding:2px;transition:all .2s;flex-shrink:0;}
+.rmbtn:hover{color:var(--down);}
+
+/* Radar */
+.radarpage{padding:20px;}
+.rdr-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+.rdr-title{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:2px;color:var(--text2);text-transform:uppercase;display:flex;align-items:center;gap:8px;}
+.fire-badge{background:var(--fire-dim);border:1px solid var(--fire);color:var(--fire);padding:2px 9px;border-radius:12px;font-size:10px;font-family:'JetBrains Mono',monospace;font-weight:700;}
+.rdr-filters{display:flex;gap:5px;flex-wrap:wrap;}
+.rfil{padding:4px 11px;border-radius:5px;font-size:10px;font-family:'JetBrains Mono',monospace;cursor:pointer;color:var(--text2);border:1px solid var(--border);background:var(--bg);transition:all .2s;}
+.rfil.active{background:var(--fire-dim);color:var(--fire);border-color:var(--fire);}
+.mops-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:18px;}
+.mops-title{font-size:10px;letter-spacing:2px;color:var(--text2);font-family:'JetBrains Mono',monospace;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.mops-badge{background:var(--purple-dim);border:1px solid rgba(168,85,247,.25);color:var(--purple);padding:2px 8px;border-radius:10px;font-size:9px;font-weight:700;}
+.mops-tbl{width:100%;border-collapse:collapse;}
+.mops-tbl thead th{padding:7px 12px;text-align:left;font-size:9px;letter-spacing:1.5px;color:var(--text3);font-family:'JetBrains Mono',monospace;text-transform:uppercase;border-bottom:1px solid var(--border);background:var(--bg);}
+.mops-tbl tbody tr{border-bottom:1px solid var(--border);transition:background .15s;}
+.mops-tbl tbody tr:hover{background:var(--surface2);}
+.mops-tbl td{padding:8px 12px;font-family:'JetBrains Mono',monospace;font-size:11px;}
+.badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:9px;font-weight:700;}
+.badge.buy{background:var(--up-dim);color:var(--up);border:1px solid var(--up-b);}
+.badge.sell{background:var(--down-dim);color:var(--down);border:1px solid var(--down-b);}
+
+.scoregrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px;}
+.scorecard{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;cursor:pointer;transition:all .25s;}
+.scorecard:hover{border-color:var(--border2);background:var(--surface2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.3);}
+.sc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
+.sc-code{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px;color:var(--accent);}
+.sc-name{font-size:11px;color:var(--text2);margin-top:2px;}
+.sc-sector{font-size:9px;color:var(--text3);margin-top:1px;}
+.sc-pv{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;}
+.sc-pv.up{color:var(--up);}.sc-pv.down{color:var(--down);}
+.sc-pc{font-family:'JetBrains Mono',monospace;font-size:10px;text-align:right;}
+.sc-pc.up{color:var(--up);}.sc-pc.down{color:var(--down);}
+.sc-meter{margin:8px 0 10px;}
+.sc-meter-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.sc-score-num{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;}
+.sc-score-lbl{font-size:10px;font-weight:700;padding:2px 7px;border-radius:9px;}
+.sc-bar{height:5px;background:var(--border2);border-radius:3px;overflow:hidden;}
+.sc-bar-fill{height:100%;border-radius:3px;transition:width .8s;}
+.sc-dims{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px;}
+.scdim{background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:5px 3px;text-align:center;}
+.scdim-lbl{font-size:9px;letter-spacing:.5px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-bottom:2px;}
+.scdim-val{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;}
+.sc-signals{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px;}
+.sig{font-size:9px;padding:2px 6px;border-radius:7px;font-family:'JetBrains Mono',monospace;font-weight:600;}
+.sig.buy{background:var(--up-dim);color:var(--up);border:1px solid var(--up-b);}
+.sig.warn{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(240,168,48,.25);}
+.sig.fire{background:var(--fire-dim);color:var(--fire);border:1px solid rgba(255,107,53,.25);}
+.sig.purple{background:var(--purple-dim);color:var(--purple);border:1px solid rgba(168,85,247,.25);}
+
+/* Portfolio */
+.portpage{padding:20px;}
+.portsum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.sumcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px;}
+.sumlbl{font-size:9px;letter-spacing:1.5px;color:var(--text2);font-family:'JetBrains Mono',monospace;text-transform:uppercase;margin-bottom:4px;}
+.sumval{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;}
+.sumval.up{color:var(--up);}.sumval.down{color:var(--down);}
+.sumsub{font-size:10px;color:var(--text2);font-family:'JetBrains Mono',monospace;margin-top:2px;}
+.tblwrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:12px;}
+.ptbl{width:100%;border-collapse:collapse;}
+.ptbl thead th{padding:8px 13px;text-align:left;font-size:9px;letter-spacing:1.5px;color:var(--text3);font-family:'JetBrains Mono',monospace;text-transform:uppercase;border-bottom:1px solid var(--border);background:var(--bg);}
+.ptbl tbody tr{border-bottom:1px solid var(--border);transition:background .15s;}
+.ptbl tbody tr:hover{background:var(--surface2);}
+.ptbl td{padding:10px 13px;font-family:'JetBrains Mono',monospace;font-size:12px;}
+.addform{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px;}
+.formtitle{font-size:10px;letter-spacing:2px;color:var(--text2);font-family:'JetBrains Mono',monospace;text-transform:uppercase;margin-bottom:9px;}
+.formrow{display:flex;gap:6px;flex-wrap:wrap;}
+.finput{background:var(--bg);border:1px solid var(--border2);border-radius:6px;padding:7px 9px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:12px;outline:none;transition:border-color .2s;flex:1;min-width:85px;}
+.finput::placeholder{color:var(--text3);}.finput:focus{border-color:var(--accent);}
+.fsubmit{background:var(--accent);border:none;border-radius:6px;padding:7px 14px;color:#fff;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.delbtn{background:none;border:none;cursor:pointer;color:var(--text3);font-size:12px;padding:2px 5px;}
+.delbtn:hover{color:var(--down);}
+
+/* Flow */
+.flowpage{padding:20px;}
+.flowcards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+.fcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px;}
+.fcardtitle{font-size:9px;letter-spacing:2px;color:var(--text2);font-family:'JetBrains Mono',monospace;text-transform:uppercase;margin-bottom:8px;}
+.fcardval{font-family:'JetBrains Mono',monospace;font-size:21px;font-weight:700;margin-bottom:2px;}
+.fcardval.buy{color:var(--up);}.fcardval.sell{color:var(--down);}
+.fcardsub{font-size:10px;color:var(--text2);font-family:'JetBrains Mono',monospace;}
+.flowtblwrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.flowtbl{width:100%;border-collapse:collapse;}
+.flowtbl thead th{padding:8px 13px;text-align:left;font-size:9px;letter-spacing:1.5px;color:var(--text3);font-family:'JetBrains Mono',monospace;text-transform:uppercase;border-bottom:1px solid var(--border);background:var(--bg);}
+.flowtbl tbody tr{border-bottom:1px solid var(--border);transition:background .15s;}
+.flowtbl tbody tr:hover{background:var(--surface2);}
+.flowtbl td{padding:8px 13px;font-family:'JetBrains Mono',monospace;font-size:12px;}
+
+.modaloverlay{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:500;display:none;align-items:center;justify-content:center;backdrop-filter:blur(5px);}
+.modaloverlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:12px;width:min(880px,96vw);max-height:90vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.6);}
+.modalhdr{display:flex;align-items:center;justify-content:space-between;padding:14px 17px;border-bottom:1px solid var(--border);}
+.mcode{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;color:var(--accent);}
+.mname{font-size:12px;color:var(--text2);}
+.mprice{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;}
+.mchg{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;margin-top:2px;}
+.mup{color:var(--up);}.mdown{color:var(--down);}
+.closebtn{background:none;border:none;cursor:pointer;color:var(--text2);font-size:18px;padding:4px 8px;border-radius:6px;}
+.closebtn:hover{color:var(--text);background:var(--surface2);}
+.modalbody{padding:13px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;}
+.charttabs{display:flex;gap:3px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:3px;width:fit-content;}
+.ctab{padding:4px 10px;border-radius:4px;font-size:10px;font-family:'JetBrains Mono',monospace;cursor:pointer;color:var(--text2);border:none;background:none;transition:all .2s;}
+.ctab.active{background:var(--surface2);color:var(--text);border:1px solid var(--border2);}
+.chartwrap{position:relative;height:260px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;}
+.statsgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+.statbox{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:9px;}
+.statlbl{font-size:9px;letter-spacing:1.5px;color:var(--text2);font-family:'JetBrains Mono',monospace;text-transform:uppercase;margin-bottom:3px;}
+.statval{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;}
+.statval.up{color:var(--up);}.statval.down{color:var(--down);}
+
+.emptystate{text-align:center;padding:36px;color:var(--text3);font-size:11px;font-family:'JetBrains Mono',monospace;}
+.loading-row td{text-align:center;padding:20px;color:var(--text3);font-size:11px;font-family:'JetBrains Mono',monospace;}
+
+.analysis-page{padding:20px;overflow-y:auto;flex:1;}
+.analysis-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;}
+.analysis-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.ac-title{font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:2px;color:var(--text2);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;}
+.ac-metric{font-family:"IBM Plex Mono",monospace;font-size:26px;font-weight:700;}
+.ac-sub{font-size:11px;color:var(--text2);margin-top:2px;}
+.factor-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.factor-name{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--text2);width:140px;flex-shrink:0;}
+.factor-bar-bg{flex:1;height:8px;background:var(--border2);border-radius:4px;overflow:hidden;}
+.factor-bar-fill{height:100%;border-radius:4px;transition:width .7s cubic-bezier(.4,0,.2,1);}
+.factor-coef{font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:700;width:55px;text-align:right;}
+.factor-dir{font-size:10px;width:60px;text-align:right;}
+.train-btn{background:var(--fire);border:none;border-radius:7px;padding:8px 18px;color:#fff;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px;}
+.train-btn:hover{filter:brightness(1.15);}
+.train-btn:disabled{opacity:.5;cursor:not-allowed;}
+.bucket-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.bucket-card{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;}
+.bucket-label{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--text2);margin-bottom:5px;}
+.bucket-wr{font-family:"IBM Plex Mono",monospace;font-size:18px;font-weight:700;}
+.bucket-ret{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--text2);}
+.weight-table{width:100%;border-collapse:collapse;}
+.weight-table td{padding:5px 8px;font-family:"IBM Plex Mono",monospace;font-size:11px;border-bottom:1px solid var(--border);}
+.weight-table tr:last-child td{border-bottom:none;}
+.equity-chart{height:180px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;position:relative;}
+.training-log{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--text2);min-height:60px;max-height:120px;overflow-y:auto;line-height:1.7;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">台</div>
+    <div><div class="logo-text">TWSE PRO</div><div class="logo-sub">串接真實 API · Live Data</div></div>
+  </div>
+  <div class="nav">
+    <button class="ntab active" onclick="switchPage(&#39;market&#39;,this)">📊 市場</button>
+    <button class="ntab fire" onclick="switchPage(&#39;radar&#39;,this)">🔥 飆股雷達</button>
+    <button class="ntab" onclick="switchPage(&#39;portfolio&#39;,this)">💼 投資組合</button>
+    <button class="ntab" onclick="switchPage(&#39;flow&#39;,this)">🏦 法人買超</button>
+    <button class="ntab" onclick="switchPage(&#39;analysis&#39;,this)">🧠 回歸分析</button>
+  </div>
+  <div class="header-right">
+    <div class="timebox"><div class="timemain" id="clock">上午10:04:31</div><div class="timesub" id="dateline">2026/03/22 週日</div></div>
+    <div class="mstatus closed" id="mstatus"><span class="sdot"></span><span id="stext">CLOSED</span></div>
+  </div>
+</header>
+
+<!-- API connection status -->
+<div class="api-banner disconnected" id="apiBanner">
+  <span id="apiMsg">❌ 無法連線到 API Server (http://localhost:8000) · 請確認 python app.py 正在執行</span>
+  <button class="reconbtn" onclick="initApp()">重新連線</button>
+</div>
+
+<div class="idxbar" id="idxBar">
+  <div class="idxcard"><div class="idxname">加權指數 TAIEX</div><div class="idxval" id="idx-taiex">--</div><div class="idxchg" id="idx-taiex-chg">--</div></div>
+  <div class="idxcard"><div class="idxname">櫃買指數 OTC</div><div class="idxval" id="idx-otc">--</div><div class="idxchg" id="idx-otc-chg">--</div></div>
+  <div class="idxcard"><div class="idxname">半導體類</div><div class="idxval" id="idx-semi">0.00</div><div class="idxchg flat" id="idx-semi-chg">0.00%</div></div>
+  <div class="idxcard"><div class="idxname">金融類</div><div class="idxval" id="idx-fin">0.00</div><div class="idxchg flat" id="idx-fin-chg">0.00%</div></div>
+</div>
+
+<!-- MARKET -->
+<div class="page active" id="page-market">
+  <div class="mktlayout">
+    <div class="mktmain">
+      <div class="paneltop">
+        <span class="ptitle">STOCK MARKET</span>
+        <div class="filters">
+          <button class="ftab active" onclick="switchFilter(&#39;all&#39;,this)">全部</button>
+          <button class="ftab" onclick="switchFilter(&#39;watchlist&#39;,this)">自選</button>
+          <button class="ftab" onclick="switchFilter(&#39;top&#39;,this)">漲幅</button>
+          <button class="ftab" onclick="switchFilter(&#39;bottom&#39;,this)">跌幅</button>
+          <button class="ftab" onclick="switchFilter(&#39;buyflow&#39;,this)">法人買超</button>
+        </div>
+      </div>
+      <div class="srow">
+        <input class="sinput" type="text" placeholder="🔍 搜尋代號、名稱..." id="searchInput" oninput="filterStocks()">
+        <button class="rbtn" onclick="refreshAll()"><span id="ricon" class="">↻</span> 重新整理</button>
+      </div>
+      <table class="stbl">
+        <thead><tr>
+          <th></th>
+          <th onclick="sortBy(&#39;code&#39;)" id="th-code">代號</th>
+          <th onclick="sortBy(&#39;close&#39;)" id="th-close">現價</th>
+          <th onclick="sortBy(&#39;change_pct&#39;)" id="th-change_pct">漲跌%</th>
+          <th onclick="sortBy(&#39;volume&#39;)" id="th-volume">成交量</th>
+          <th>走勢</th>
+          <th onclick="sortBy(&#39;foreign_net&#39;)" id="th-foreign_net">外資</th>
+          <th onclick="sortBy(&#39;trust_net&#39;)" id="th-trust_net">投信</th>
+          <th onclick="sortBy(&#39;score&#39;)" id="th-score">評分</th>
+        </tr></thead>
+        <tbody id="stockBody"><tr><td colspan="9"><div class="emptystate">找不到資料</div></td></tr></tbody>
+      </table>
+    </div>
+    <div class="wlpanel">
+      <div class="wlhdr">
+        <div class="wltitle">⭐ 自選股</div>
+        <div class="wlform">
+          <input class="wlinput" type="text" placeholder="輸入代號..." id="wlInput" onkeydown="if(event.key===&#39;Enter&#39;)addWL()">
+          <button class="addbtn" onclick="addWL()">+</button>
+        </div>
+      </div>
+      <div class="wlbody" id="wlBody"><div class="wlitem flat"><div class="wlinfo"><div class="wlcode">2330</div><div class="wlname">--</div></div><button class="rmbtn" onclick="removeWL(&#39;2330&#39;)">✕</button></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- RADAR -->
+<div class="page" id="page-radar">
+  <div class="radarpage">
+    <div class="rdr-topbar">
+      <div class="rdr-title">🔥 飆股雷達 <span class="fire-badge">LIVE</span></div>
+      <div class="rdr-filters">
+        <button class="rfil active" onclick="radarFilter(&#39;all&#39;,this)">全部</button>
+        <button class="rfil" onclick="radarFilter(&#39;strong&#39;,this)">🔥 強力(80+)</button>
+        <button class="rfil" onclick="radarFilter(&#39;potential&#39;,this)">⚡ 潛力(60+)</button>
+        <button class="rfil" onclick="radarFilter(&#39;mops&#39;,this)">大股東買進</button>
+        <button class="rfil" onclick="radarFilter(&#39;revenue&#39;,this)">營收爆發</button>
+        <button class="rfil" onclick="radarFilter(&#39;chip&#39;,this)">籌碼強</button>
+      </div>
+    </div>
+    <div class="mops-wrap">
+      <div class="mops-title">🏢 MOPS 大股東持股異動 <span class="mops-badge" id="mopsMonth">本月</span></div>
+      <div style="overflow-x:auto">
+        <table class="mops-tbl">
+          <thead><tr><th>股票</th><th>職稱</th><th>姓名</th><th>異動</th><th>股數</th><th>異動後持股</th><th>申報日</th></tr></thead>
+          <tbody id="mopsBody"><tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text3);font-family:JetBrains Mono,monospace;font-size:11px">⏳ 載入中...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div style="font-size:10px;letter-spacing:2px;color:var(--text2);font-family:&#39;JetBrains Mono&#39;,monospace;text-transform:uppercase;margin-bottom:11px;">綜合評分排行</div>
+    <div class="scoregrid" id="scoreGrid"><div class="emptystate">⏳ 載入中...</div></div>
+  </div>
+</div>
+
+<!-- PORTFOLIO -->
+<div class="page" id="page-portfolio">
+  <div class="portpage">
+    <div style="font-family:&#39;JetBrains Mono&#39;,monospace;font-size:12px;letter-spacing:2px;color:var(--text2);text-transform:uppercase;margin-bottom:13px;">💼 投資組合</div>
+    <div class="portsum" id="portSummary"></div>
+    <div class="tblwrap">
+      <table class="ptbl">
+        <thead><tr><th>股票</th><th>持股數</th><th>成本均價</th><th>現價</th><th>市值</th><th>損益</th><th>損益%</th><th>評分</th><th></th></tr></thead>
+        <tbody id="portBody"></tbody>
+      </table>
+    </div>
+    <div class="addform">
+      <div class="formtitle">+ 新增持股</div>
+      <div class="formrow">
+        <input class="finput" type="text" placeholder="股票代號" id="pCode" style="max-width:100px">
+        <input class="finput" type="number" placeholder="持股數" id="pShares">
+        <input class="finput" type="number" placeholder="成本均價" id="pCost" step="0.01">
+        <button class="fsubmit" onclick="addPortfolio()">新增</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FLOW -->
+<div class="page" id="page-flow">
+  <div class="flowpage">
+    <div style="font-family:&#39;JetBrains Mono&#39;,monospace;font-size:12px;letter-spacing:2px;color:var(--text2);text-transform:uppercase;margin-bottom:13px;">🏦 三大法人買賣超</div>
+    <div class="flowcards" id="flowCards"></div>
+    <div class="flowtblwrap">
+      <table class="flowtbl">
+        <thead><tr><th>股票</th><th>外資淨買</th><th>投信淨買</th><th>自營商</th><th>合計</th><th>判斷</th></tr></thead>
+        <tbody id="flowBody"><tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text3);font-family:JetBrains Mono,monospace;font-size:11px">⏳ 載入中...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ANALYSIS PAGE -->
+<div class="page" id="page-analysis">
+  <div class="analysis-page">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+      <div style="font-family:&#39;IBM Plex Mono&#39;,monospace;font-size:12px;letter-spacing:2px;color:var(--text2);text-transform:uppercase;">🧠 回歸分析 · 模型訓練</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="train-btn" id="trainBtn" onclick="trainModel()">
+          <span id="trainIcon">⚡</span> 快速訓練（含合成資料）
+        </button>
+        <button class="train-btn" id="histBtn" onclick="trainHistorical()" style="background:var(--purple);">
+          <span id="histIcon">📚</span> 歷史資料訓練（真實·約20秒）
+        </button>
+        <button style="background:var(--surface2);border:1px solid var(--border2);border-radius:7px;padding:8px 14px;color:var(--text2);font-family:&#39;IBM Plex Mono&#39;,monospace;font-size:11px;cursor:pointer;" onclick="resetWeights()">↺ 重設預設值</button>
+        <button style="background:var(--surface2);border:1px solid var(--border2);border-radius:7px;padding:8px 14px;color:var(--text2);font-family:&#39;IBM Plex Mono&#39;,monospace;font-size:11px;cursor:pointer;" onclick="loadAnalysis()">↻ 重新載入</button>
+      </div>
+    </div>
+
+    <!-- Training Log -->
+    <div class="training-log" id="trainLog">等待訓練... 點擊「訓練模型」開始分析歷史資料</div>
+
+    <!-- Summary metrics -->
+    <div class="analysis-grid" style="margin-top:14px;">
+      <div class="analysis-card">
+        <div class="ac-title">模型表現 (R²)</div>
+        <div class="ac-metric" id="metrR2" style="color:var(--accent)">--</div>
+        <div class="ac-sub" id="metrQuality">尚未訓練</div>
+      </div>
+      <div class="analysis-card">
+        <div class="ac-title">回測勝率</div>
+        <div class="ac-metric" id="metrWR" style="color:var(--up)">--</div>
+        <div class="ac-sub" id="metrTrades">尚未回測</div>
+      </div>
+      <div class="analysis-card">
+        <div class="ac-title">平均報酬率 (每筆)</div>
+        <div class="ac-metric" id="metrAvgRet">--</div>
+        <div class="ac-sub" id="metrHoldDays">持有5日</div>
+      </div>
+      <div class="analysis-card">
+        <div class="ac-title">夏普比率</div>
+        <div class="ac-metric" id="metrSharpe" style="color:var(--gold)">--</div>
+        <div class="ac-sub" id="metrDD">最大回撤: --</div>
+      </div>
+    </div>
+
+    <div class="analysis-grid">
+      <!-- Factor importance -->
+      <div class="analysis-card">
+        <div class="ac-title">因子重要性 <span style="color:var(--text3)">越大越有預測力</span></div>
+        <div id="factorBars"><div style="color:var(--text3);font-size:11px;font-family:&#39;IBM Plex Mono&#39;,monospace;">尚未訓練</div></div>
+      </div>
+      <!-- Current weights -->
+      <div class="analysis-card">
+        <div class="ac-title">目前模型權重 <span id="weightsUpdatedAt" style="color:var(--text3)"></span></div>
+        <table class="weight-table" id="weightsTable"><tbody><tr><td style="color:var(--text3)">載入中...</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- Equity curve -->
+    <div class="analysis-card" style="margin-bottom:14px;">
+      <div class="ac-title">回測淨值曲線</div>
+      <div class="equity-chart"><canvas id="equityChart"></canvas></div>
+    </div>
+
+    <!-- Score bucket stats -->
+    <div class="analysis-card" style="margin-bottom:14px;">
+      <div class="ac-title" style="margin-bottom:10px;">各分數段勝率分析</div>
+      <div class="bucket-grid" id="bucketGrid">
+        <div class="bucket-card"><div class="bucket-label">🔥 80+</div><div class="bucket-wr" style="color:var(--fire)">--</div><div class="bucket-ret">--</div></div>
+        <div class="bucket-card"><div class="bucket-label">⚡ 60-80</div><div class="bucket-wr" style="color:var(--gold)">--</div><div class="bucket-ret">--</div></div>
+        <div class="bucket-card"><div class="bucket-label">📈 40-60</div><div class="bucket-wr" style="color:var(--up)">--</div><div class="bucket-ret">--</div></div>
+        <div class="bucket-card"><div class="bucket-label">😴 &lt;40</div><div class="bucket-wr" style="color:var(--flat)">--</div><div class="bucket-ret">--</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- MODAL -->
+<div class="modaloverlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modalhdr">
+      <div>
+        <div style="display:flex;align-items:baseline;gap:9px"><span class="mcode" id="mCode"></span><span class="mname" id="mName"></span></div>
+        <div class="mprice" id="mPrice"></div>
+        <div class="mchg" id="mChg"></div>
+      </div>
+      <button class="closebtn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modalbody">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div class="charttabs">
+          <button class="ctab active" onclick="switchChart(&#39;candle&#39;,this)">K線</button>
+          <button class="ctab" onclick="switchChart(&#39;line&#39;,this)">折線</button>
+          <button class="ctab" onclick="switchChart(&#39;volume&#39;,this)">成交量</button>
+        </div>
+        <div class="charttabs">
+          <button class="ctab active" onclick="switchRange(&#39;1d&#39;,this)">日線</button>
+          <button class="ctab" onclick="switchRange(&#39;5d&#39;,this)">5日</button>
+          <button class="ctab" onclick="switchRange(&#39;1m&#39;,this)">月線</button>
+        </div>
+      </div>
+      <div class="chartwrap"><canvas id="stockChart"></canvas></div>
+      <div class="statsgrid" id="modalStats"></div>
+      <div id="modalExtra" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// CONFIG — 修改這裡的 API 位址
+// ══════════════════════════════════════
+const API_BASE = "http://localhost:8000";  // 本機
+// const API_BASE = "https://your-app.onrender.com";  // 部署後改這裡
+
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+let allStocks = [];      // 股價資料
+let instData = {};       // 法人資料 (code -> row)
+let mopsData = [];       // MOPS 異動
+let revData = {};        // 月營收 (code -> row)
+let priceHistory = {};   // 模擬走勢用
+let watchlist = JSON.parse(localStorage.getItem('twlive_wl') || '["2330","2317","2454","2881","2412"]');
+let portfolio  = JSON.parse(localStorage.getItem('twlive_port') || '[]');
+let curFilter  = 'all', sortField = 'score', sortAsc = false, searchQ = '';
+let radarFil   = 'all';
+let chartType  = 'candle', chartRange = '1d';
+let activeChart = null, modalCode = null;
+let apiConnected = false;
+
+// ══════════════════════════════════════
+// API CALLS
+// ══════════════════════════════════════
+async function apiFetch(path, fallbackFn = null) {
+  try {
+    const r = await fetch(API_BASE + path, { signal: AbortSignal.timeout(12000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return await r.json();
+  } catch (e) {
+    console.warn(`API ${path} 失敗:`, e.message);
+    if (fallbackFn) return fallbackFn();
+    return null;
+  }
+}
+
+async function initApp() {
+  setBanner('connecting', '⏳ 正在連線到 API Server...');
+  try {
+    const health = await apiFetch('/');
+    if (health) {
+      apiConnected = true;
+      setBanner('connected', `✅ API 已連線 · 市場狀態: ${health.market_open ? '🟢 開盤中' : '🔴 已收盤'} · ${API_BASE}`);
+    } else {
+      throw new Error('無回應');
+    }
+  } catch (e) {
+    apiConnected = false;
+    setBanner('disconnected', `❌ 無法連線到 API Server (${API_BASE}) · 請確認 python app.py 正在執行`);
+  }
+  await refreshAll();
+}
+
+function setBanner(state, msg) {
+  const b = document.getElementById('apiBanner');
+  b.className = 'api-banner ' + state;
+  document.getElementById('apiMsg').textContent = msg;
+}
+
+async function refreshAll() {
+  const icon = document.getElementById('ricon');
+  icon.classList.add('spin');
+  try {
+    await Promise.all([loadPrices(), loadInstitutional(), loadMOPS(), loadRevenue()]);
+  } finally {
+    icon.classList.remove('spin');
+  }
+  computeScores();
+  renderAll();
+  document.getElementById('lastUpdate')?.remove();
+}
+
+async function loadPrices() {
+  const res = await apiFetch('/api/prices');
+  if (!res || !res.data) return;
+  allStocks = res.data;
+  allStocks.forEach(s => {
+    if (!priceHistory[s.code]) priceHistory[s.code] = [];
+    priceHistory[s.code].push(s.close);
+    if (priceHistory[s.code].length > 30) priceHistory[s.code].shift();
+  });
+}
+
+async function loadInstitutional() {
+  const res = await apiFetch('/api/institutional');
+  if (!res || !res.data) return;
+  instData = {};
+  res.data.forEach(row => { instData[row.code] = row; });
+}
+
+async function loadMOPS() {
+  const res = await apiFetch('/api/mops/insiders');
+  if (!res || !res.data) return;
+  mopsData = res.data;
+  const now = new Date();
+  document.getElementById('mopsMonth').textContent = `${now.getMonth() + 1}月份`;
+}
+
+async function loadRevenue() {
+  const res = await apiFetch('/api/revenue');
+  if (!res || !res.data) return;
+  revData = {};
+  res.data.forEach(row => { revData[row.code] = row; });
+}
+
+// ══════════════════════════════════════
+// SCORING
+// ══════════════════════════════════════
+function computeScores() {
+  allStocks.forEach(s => {
+    s.foreign_net  = instData[s.code]?.foreign_net  || 0;
+    s.trust_net    = instData[s.code]?.trust_net    || 0;
+    s.dealer_net   = instData[s.code]?.dealer_net   || 0;
+    s.total_net    = instData[s.code]?.total_net    || 0;
+    s.mom_pct      = revData[s.code]?.mom_pct       || 0;
+    s.yoy_pct      = revData[s.code]?.yoy_pct       || 0;
+    const insiderBuys = mopsData.filter(m => m.code === s.code && m.is_buy).length;
+    let chip = 0, tech = 0, fund = 0, insider = 0;
+    if (s.foreign_net > 5000) chip += 15;
+    else if (s.foreign_net > 0) chip += 8;
+    if (s.trust_net > 1000) chip += 10;
+    else if (s.trust_net > 0) chip += 5;
+    chip = Math.min(chip, 40);
+    const hist = priceHistory[s.code] || [s.close];
+    const ma5 = hist.slice(-5).reduce((a,b) => a+b, 0) / Math.min(5, hist.length);
+    const ma20 = hist.slice(-20).reduce((a,b) => a+b, 0) / Math.min(20, hist.length);
+    if (s.close > ma20) tech += 10;
+    if (ma5 > ma20) tech += 8;
+    if (s.change_pct > 1) tech += 7;
+    if (s.volume > 10000) tech += 5;
+    tech = Math.min(tech, 30);
+    if (s.mom_pct > 20) fund += 10;
+    else if (s.mom_pct > 5) fund += 6;
+    if (s.yoy_pct > 30) fund += 10;
+    else if (s.yoy_pct > 10) fund += 6;
+    fund = Math.min(fund, 20);
+    insider = Math.min(insiderBuys * 4, 10);
+    s.score = Math.round(chip + tech + fund + insider);
+    s._chip = chip; s._tech = tech; s._fund = fund; s._insider = insider;
+  });
+}
+
+function scoreLabel(n) {
+  if (n >= 80) return { text: '🔥 強力飆股', color: 'var(--fire)' };
+  if (n >= 60) return { text: '⚡ 潛力飆股', color: 'var(--gold)' };
+  if (n >= 40) return { text: '📈 值得關注', color: 'var(--up)' };
+  return { text: '😴 觀望', color: 'var(--flat)' };
+}
+
+function barColor(n) {
+  if (n >= 80) return 'linear-gradient(90deg,var(--fire),#ff9f7a)';
+  if (n >= 60) return 'linear-gradient(90deg,var(--gold),#ffe08a)';
+  if (n >= 40) return 'linear-gradient(90deg,var(--up),#7affe0)';
+  return 'var(--flat)';
+}
+
+// ══════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════
+function renderAll() {
+  renderStockTable();
+  renderWatchlist();
+  updateIndices();
+}
+
+function getDisplayStocks() {
+  let arr = [...allStocks];
+  const mopsSet = new Set(mopsData.filter(m => m.is_buy).map(m => m.code));
+  if (curFilter === 'watchlist') arr = arr.filter(s => watchlist.includes(s.code));
+  else if (curFilter === 'top') { arr.sort((a,b) => b.change_pct - a.change_pct); arr = arr.slice(0, 15); }
+  else if (curFilter === 'bottom') { arr.sort((a,b) => a.change_pct - b.change_pct); arr = arr.slice(0, 15); }
+  else if (curFilter === 'buyflow') { arr.sort((a,b) => b.total_net - a.total_net); arr = arr.slice(0, 15); }
+  if (searchQ) { const q = searchQ.toLowerCase(); arr = arr.filter(s => s.code.includes(q) || s.name.includes(q)); }
+  if (['all','watchlist'].includes(curFilter)) {
+    arr.sort((a,b) => {
+      let av = a[sortField], bv = b[sortField];
+      if (typeof av === 'string') return sortAsc ? av.localeCompare(bv) : bv.localeCompare(av);
+      return sortAsc ? av - bv : bv - av;
+    });
+  }
+  return arr;
+}
+
+function sparkBar(code) {
+  const h = (priceHistory[code] || []).slice(-10);
+  if (h.length < 2) return '';
+  const mn = Math.min(...h), mx = Math.max(...h), r = mx - mn || 1;
+  const up = h[h.length-1] >= h[0];
+  return h.map((v,i) => {
+    const ht = Math.round(((v-mn)/r)*18)+3;
+    const c = i === h.length-1 ? (up?'var(--up)':'var(--down)') : 'var(--border2)';
+    return `<span style="height:${ht}px;background:${c}"></span>`;
+  }).join('');
+}
+
+function fmtFlow(v) {
+  if (!v) return '<span class="fcell neutral">-</span>';
+  const cls = v > 0 ? 'buy' : 'sell'; const lbl = v > 0 ? '▲' : '▼';
+  const abs = Math.abs(v);
+  const disp = abs >= 10000 ? (abs/10000).toFixed(1)+'萬張' : abs.toLocaleString()+'張';
+  return `<span class="fcell ${cls}">${lbl}${disp}</span>`;
+}
+
+function renderStockTable() {
+  const tbody = document.getElementById('stockBody');
+  const stocks = getDisplayStocks();
+  if (!stocks.length) { tbody.innerHTML = `<tr><td colspan="9"><div class="emptystate">找不到資料</div></td></tr>`; return; }
+  tbody.innerHTML = stocks.map(s => {
+    const dir = s.change_pct > 0 ? 'up' : s.change_pct < 0 ? 'down' : 'flat';
+    const sign = s.change > 0 ? '+' : '';
+    const vol = s.volume >= 10000 ? (s.volume/10000).toFixed(1)+'萬' : s.volume?.toLocaleString();
+    const starred = watchlist.includes(s.code);
+    const sl = scoreLabel(s.score || 0);
+    return `<tr data-code="${s.code}" onclick="openModal('${s.code}')">
+      <td onclick="toggleWL('${s.code}',event)"><button class="starbtn ${starred?'starred':''}" title="${starred?'移除':'加入'}自選">★</button></td>
+      <td><div class="scode">${s.code}</div><div class="sname">${s.name}</div></td>
+      <td class="pcell ${dir}">${s.close?.toLocaleString('zh-TW',{minimumFractionDigits:2})}</td>
+      <td class="${dir}"><div class="ccell"><div class="ca">${sign}${s.change?.toFixed(2)}</div><div class="cp">${sign}${s.change_pct?.toFixed(2)}%</div></div></td>
+      <td class="vcell">${vol}</td>
+      <td><div class="sparkbar">${sparkBar(s.code)}</div></td>
+      <td>${fmtFlow(s.foreign_net)}</td>
+      <td>${fmtFlow(s.trust_net)}</td>
+      <td><span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;color:${sl.color}">${s.score||0}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderWatchlist() {
+  const body = document.getElementById('wlBody');
+  if (!watchlist.length) { body.innerHTML = `<div class="emptystate">⭐<br>尚未加入自選股</div>`; return; }
+  body.innerHTML = watchlist.map(code => {
+    const s = allStocks.find(x => x.code === code);
+    if (!s) return `<div class="wlitem flat"><div class="wlinfo"><div class="wlcode">${code}</div><div class="wlname">--</div></div><button class="rmbtn" onclick="removeWL('${code}')">✕</button></div>`;
+    const dir = s.change_pct > 0 ? 'up' : s.change_pct < 0 ? 'down' : 'flat';
+    const sign = s.change_pct > 0 ? '+' : '';
+    return `<div class="wlitem ${dir}" onclick="openModal('${code}')">
+      <div class="wlinfo"><div class="wlcode">${code}</div><div class="wlname">${s.name}</div></div>
+      <div class="wlr"><div class="wlpv">${s.close?.toLocaleString('zh-TW',{minimumFractionDigits:2})}</div><div class="wlpc">${sign}${s.change_pct?.toFixed(2)}%</div></div>
+      <button class="rmbtn" onclick="removeWL('${code}');event.stopPropagation()">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function renderMOPS() {
+  const body = document.getElementById('mopsBody');
+  if (!mopsData.length) { body.innerHTML = `<tr><td colspan="7"><div class="emptystate">暫無資料（API 可能尚未回應）</div></td></tr>`; return; }
+  const sorted = [...mopsData].sort((a,b) => (b.is_buy?1:0)-(a.is_buy?1:0));
+  body.innerHTML = sorted.slice(0,20).map(m => {
+    const s = allStocks.find(x => x.code === m.code) || {};
+    const dir = (s.change_pct||0) > 0 ? 'var(--up)' : (s.change_pct||0) < 0 ? 'var(--down)' : 'var(--flat)';
+    return `<tr>
+      <td><span class="scode" onclick="openModal('${m.code}')" style="cursor:pointer">${m.code}</span>
+        <span class="sname" style="display:inline-block;margin-left:6px">${m.name_company}</span>
+        <span style="margin-left:6px;font-size:9px;color:${dir}">${(s.change_pct||0)>0?'+':''}${(s.change_pct||0).toFixed(2)}%</span></td>
+      <td style="color:var(--text2)">${m.title}</td>
+      <td style="color:var(--text)">${m.person}</td>
+      <td><span class="badge ${m.is_buy?'buy':'sell'}">${m.type||m.reason||'異動'}</span></td>
+      <td style="color:${m.is_buy?'var(--up)':'var(--down)'};font-weight:700">${m.is_buy?'+':'-'}${Math.abs(m.shares_change)?.toLocaleString()}</td>
+      <td style="color:var(--text2)">${m.shares_after?.toLocaleString()}</td>
+      <td style="color:var(--text3);font-size:10px">${m.date_report}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderRadar() {
+  renderMOPS();
+  const mopsSet = new Set(mopsData.filter(m => m.is_buy).map(m => m.code));
+  let stocks = [...allStocks].sort((a,b) => (b.score||0) - (a.score||0));
+  if (radarFil === 'strong') stocks = stocks.filter(s => (s.score||0) >= 80);
+  else if (radarFil === 'potential') stocks = stocks.filter(s => (s.score||0) >= 60);
+  else if (radarFil === 'mops') stocks = stocks.filter(s => mopsSet.has(s.code));
+  else if (radarFil === 'revenue') stocks = stocks.filter(s => (s.mom_pct||0) > 15 || (s.yoy_pct||0) > 20);
+  else if (radarFil === 'chip') stocks = stocks.filter(s => (s.foreign_net||0) > 3000 || (s.trust_net||0) > 500);
+
+  const grid = document.getElementById('scoreGrid');
+  if (!stocks.length) { grid.innerHTML = '<div class="emptystate">無符合條件的股票</div>'; return; }
+
+  grid.innerHTML = stocks.slice(0, 18).map((s, i) => {
+    const dir = s.change_pct > 0 ? 'up' : s.change_pct < 0 ? 'down' : 'flat';
+    const sign = s.change_pct > 0 ? '+' : '';
+    const sl = scoreLabel(s.score || 0);
+    const sigs = [];
+    if ((s.foreign_net||0) > 5000) sigs.push({txt:`外資買+${(s.foreign_net/10000).toFixed(1)}萬張`,cls:'buy'});
+    if ((s.trust_net||0) > 500) sigs.push({txt:`投信買超`,cls:'buy'});
+    if (mopsSet.has(s.code)) sigs.push({txt:'大股東買進',cls:'purple'});
+    if ((s.mom_pct||0) > 20) sigs.push({txt:`月增+${(s.mom_pct||0).toFixed(1)}%`,cls:'fire'});
+    if ((s.yoy_pct||0) > 30) sigs.push({txt:`年增+${(s.yoy_pct||0).toFixed(1)}%`,cls:'fire'});
+    if ((s.change_pct||0) > 3) sigs.push({txt:`今漲${(s.change_pct||0).toFixed(2)}%`,cls:'buy'});
+    if ((s.change_pct||0) > 5) sigs.push({txt:'急漲訊號',cls:'warn'});
+    return `<div class="scorecard" onclick="openModal('${s.code}')">
+      <div class="sc-top">
+        <div><div class="sc-code">${s.code} <span style="font-size:9px;color:var(--text3);font-weight:400">#${i+1}</span></div>
+          <div class="sc-name">${s.name}</div>
+          <div class="sc-sector">${s.sector||''}</div></div>
+        <div><div class="sc-pv ${dir}">${s.close?.toLocaleString('zh-TW',{minimumFractionDigits:2})}</div>
+          <div class="sc-pc ${dir}">${sign}${s.change_pct?.toFixed(2)}%</div></div>
+      </div>
+      <div class="sc-meter">
+        <div class="sc-meter-top">
+          <span class="sc-score-num" style="color:${sl.color}">${s.score||0}</span>
+          <span class="sc-score-lbl" style="background:${sl.color}22;color:${sl.color};border:1px solid ${sl.color}44">${sl.text}</span>
+        </div>
+        <div class="sc-bar"><div class="sc-bar-fill" style="width:${s.score||0}%;background:${barColor(s.score||0)}"></div></div>
+      </div>
+      <div class="sc-dims">
+        <div class="scdim"><div class="scdim-lbl">籌碼</div><div class="scdim-val" style="color:var(--accent)">${Math.round(s._chip||0)}</div></div>
+        <div class="scdim"><div class="scdim-lbl">技術</div><div class="scdim-val" style="color:var(--up)">${Math.round(s._tech||0)}</div></div>
+        <div class="scdim"><div class="scdim-lbl">基本</div><div class="scdim-val" style="color:var(--gold)">${Math.round(s._fund||0)}</div></div>
+        <div class="scdim"><div class="scdim-lbl">大股東</div><div class="scdim-val" style="color:var(--purple)">${Math.round(s._insider||0)}</div></div>
+      </div>
+      <div class="sc-signals">${sigs.map(sg=>`<span class="sig ${sg.cls}">${sg.txt}</span>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderFlowPage() {
+  const all = allStocks.filter(s => s.total_net !== 0);
+  const tf = all.reduce((s,x) => s+(x.foreign_net||0), 0);
+  const tt = all.reduce((s,x) => s+(x.trust_net||0), 0);
+  const td = all.reduce((s,x) => s+(x.dealer_net||0), 0);
+  const fmtBig = v => { const sg = v>=0?'+':''; const abs = Math.abs(v); return sg+(abs>=10000?(abs/10000).toFixed(1)+'萬張':abs.toLocaleString()+'張'); };
+  document.getElementById('flowCards').innerHTML=`
+    <div class="fcard"><div class="fcardtitle">外資合計</div><div class="fcardval ${tf>=0?'buy':'sell'}">${fmtBig(tf)}</div><div class="fcardsub">整體外資方向</div></div>
+    <div class="fcard"><div class="fcardtitle">投信合計</div><div class="fcardval ${tt>=0?'buy':'sell'}">${fmtBig(tt)}</div><div class="fcardsub">整體投信方向</div></div>
+    <div class="fcard"><div class="fcardtitle">自營商合計</div><div class="fcardval ${td>=0?'buy':'sell'}">${fmtBig(td)}</div><div class="fcardsub">整體自營商方向</div></div>`;
+  const sorted = [...all].sort((a,b) => Math.abs(b.total_net||0) - Math.abs(a.total_net||0)).slice(0,20);
+  const fmtF = v => { if (!v) return '<span style="color:var(--text3)">-</span>'; const sg=v>0?'+':''; const abs=Math.abs(v); return `<span style="color:${v>0?'var(--up)':'var(--down)'};font-weight:600">${sg}${abs>=10000?(abs/10000).toFixed(1)+'萬':abs.toLocaleString()}張</span>`; };
+  document.getElementById('flowBody').innerHTML = sorted.map(s => {
+    const v = (s.total_net||0)>5000?'buy':(s.total_net||0)<-5000?'sell':'neutral';
+    const vt = (s.total_net||0)>5000?'買超':(s.total_net||0)<-5000?'賣超':'中立';
+    return `<tr>
+      <td><span class="scode" onclick="openModal('${s.code}')" style="cursor:pointer">${s.code}</span> <span class="sname" style="display:inline-block;margin-left:4px">${s.name}</span></td>
+      <td>${fmtF(s.foreign_net)}</td><td>${fmtF(s.trust_net)}</td>
+      <td>${fmtF(s.dealer_net)}</td><td>${fmtF(s.total_net)}</td>
+      <td><span class="badge ${v}">${vt}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderPortfolio() {
+  const s = document.getElementById('portSummary'); const b = document.getElementById('portBody');
+  if (!portfolio.length) {
+    s.innerHTML = '';
+    b.innerHTML = `<tr><td colspan="9"><div class="emptystate">尚未新增持股</div></td></tr>`;
+    return;
+  }
+  let tc = 0, tv = 0;
+  const rows = portfolio.map(p => {
+    const st = allStocks.find(x => x.code === p.code);
+    const cur = st?.close || p.cost;
+    const cost = p.shares * p.cost; const val = p.shares * cur;
+    const pnl = val - cost; const pct = cost > 0 ? pnl/cost*100 : 0;
+    tc += cost; tv += val;
+    const dir = pnl > 0 ? 'up' : pnl < 0 ? 'down' : 'flat';
+    const sc = st?.score || 0; const sl = scoreLabel(sc);
+    return `<tr>
+      <td><div class="scode" onclick="openModal('${p.code}')" style="cursor:pointer">${p.code}</div><div class="sname">${st?.name||p.code}</div></td>
+      <td>${p.shares.toLocaleString()}</td><td>${p.cost.toFixed(2)}</td>
+      <td class="${dir}" style="font-weight:700">${cur.toLocaleString('zh-TW',{minimumFractionDigits:2})}</td>
+      <td>${(val/10000).toFixed(1)}萬</td>
+      <td class="${dir}" style="font-weight:700">${pnl>=0?'+':''}${pnl.toFixed(0)}</td>
+      <td class="${dir}" style="font-weight:700">${pct>=0?'+':''}${pct.toFixed(2)}%</td>
+      <td><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:${sl.color}">${sc}</span></td>
+      <td><button class="delbtn" onclick="removePort('${p.code}')">🗑</button></td>
+    </tr>`;
+  });
+  b.innerHTML = rows.join('');
+  const pnl = tv - tc; const pct = tc > 0 ? pnl/tc*100 : 0; const dir = pnl >= 0 ? 'up' : 'down';
+  s.innerHTML=`
+    <div class="sumcard"><div class="sumlbl">總成本</div><div class="sumval">${(tc/10000).toFixed(1)}萬</div></div>
+    <div class="sumcard"><div class="sumlbl">總市值</div><div class="sumval">${(tv/10000).toFixed(1)}萬</div></div>
+    <div class="sumcard"><div class="sumlbl">總損益</div><div class="sumval ${dir}">${pnl>=0?'+':''}${(pnl/10000).toFixed(2)}萬</div><div class="sumsub ${dir}">${pct>=0?'+':''}${pct.toFixed(2)}%</div></div>
+    <div class="sumcard"><div class="sumlbl">持股數</div><div class="sumval">${portfolio.length}</div><div class="sumsub">支股票</div></div>`;
+}
+
+function updateIndices() {
+  const semi = allStocks.filter(s => ['2330','2454','2303','2379','3711'].includes(s.code));
+  const fin  = allStocks.filter(s => ['2881','2882','2886','2891','2892'].includes(s.code));
+  const avgChg = arr => arr.length ? arr.reduce((s,x)=>s+(x.change_pct||0),0)/arr.length : 0;
+  const avgPrc = arr => arr.length ? arr.reduce((s,x)=>s+(x.close||0),0)/arr.length : 0;
+  const setIdx = (id, val, pct) => {
+    const dir = pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat';
+    const sign = pct > 0 ? '+' : '';
+    document.getElementById(`idx-${id}`).textContent = val.toLocaleString('zh-TW',{minimumFractionDigits:2});
+    const chgEl = document.getElementById(`idx-${id}-chg`);
+    chgEl.textContent = `${sign}${pct.toFixed(2)}%`;
+    chgEl.className = `idxchg ${dir}`;
+  };
+  setIdx('semi', avgPrc(semi) * 100, avgChg(semi));
+  setIdx('fin',  avgPrc(fin)  * 10,  avgChg(fin));
+}
+
+// ══ MODAL ══
+function openModal(code) {
+  modalCode = code;
+  const s = allStocks.find(x => x.code === code);
+  if (!s) return;
+  const dir = s.change_pct > 0 ? 'mup' : s.change_pct < 0 ? 'mdown' : '';
+  const sign = s.change > 0 ? '+' : '';
+  document.getElementById('mCode').textContent = code;
+  document.getElementById('mName').textContent = s.name;
+  document.getElementById('mPrice').textContent = s.close?.toLocaleString('zh-TW',{minimumFractionDigits:2});
+  document.getElementById('mPrice').className = 'mprice ' + dir;
+  document.getElementById('mChg').textContent = `${sign}${s.change?.toFixed(2)} (${sign}${s.change_pct?.toFixed(2)}%)`;
+  document.getElementById('mChg').className = 'mchg ' + dir;
+
+  const inst = instData[code] || {};
+  const rev  = revData[code]  || {};
+  document.getElementById('modalStats').innerHTML=`
+    <div class="statbox"><div class="statlbl">開盤</div><div class="statval">${s.open?.toFixed(2)}</div></div>
+    <div class="statbox"><div class="statlbl">最高</div><div class="statval up">${s.high?.toFixed(2)}</div></div>
+    <div class="statbox"><div class="statlbl">最低</div><div class="statval down">${s.low?.toFixed(2)}</div></div>
+    <div class="statbox"><div class="statlbl">月增率</div><div class="statval ${(rev.mom_pct||0)>0?'up':'down'}">${(rev.mom_pct||0)>=0?'+':''}${(rev.mom_pct||0).toFixed(1)}%</div></div>
+    <div class="statbox"><div class="statlbl">年增率</div><div class="statval ${(rev.yoy_pct||0)>0?'up':'down'}">${(rev.yoy_pct||0)>=0?'+':''}${(rev.yoy_pct||0).toFixed(1)}%</div></div>`;
+
+  const fmtF = v => { const cl=v>0?'var(--up)':v<0?'var(--down)':'var(--flat)';const sg=v>0?'+':'';const abs=Math.abs(v);return `<span style="color:${cl};font-weight:700">${sg}${abs>=10000?(abs/10000).toFixed(1)+'萬':abs.toLocaleString()}張</span>`; };
+  const insiders = mopsData.filter(m => m.code === code);
+  document.getElementById('modalExtra').innerHTML=`
+    <div style="font-size:9px;letter-spacing:2px;color:var(--text2);font-family:'JetBrains Mono',monospace;text-transform:uppercase;margin-bottom:10px">法人買賣超</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:${insiders.length?'14px':'0'}">
+      <div><div style="font-size:9px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-bottom:3px">外資</div>${fmtF(inst.foreign_net||0)}</div>
+      <div><div style="font-size:9px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-bottom:3px">投信</div>${fmtF(inst.trust_net||0)}</div>
+      <div><div style="font-size:9px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-bottom:3px">自營商</div>${fmtF(inst.dealer_net||0)}</div>
+    </div>
+    ${insiders.length ? `<div style="padding-top:12px;border-top:1px solid var(--border)"><div style="font-size:9px;letter-spacing:2px;color:var(--purple);font-family:'JetBrains Mono',monospace;text-transform:uppercase;margin-bottom:8px">MOPS 大股東異動</div>${insiders.map(m=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px"><span class="badge ${m.is_buy?'buy':'sell'}">${m.type||'異動'}</span><span style="font-size:11px;color:var(--text2)">${m.title} ${m.person}</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:${m.is_buy?'var(--up)':'var(--down)'}">${m.is_buy?'+':'-'}${Math.abs(m.shares_change)?.toLocaleString()}股</span><span style="font-size:10px;color:var(--text3);margin-left:auto">${m.date_report}</span></div>`).join('')}</div>` : ''}`;
+
+  document.getElementById('modalOverlay').classList.add('open');
+  renderChart();
+}
+
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); if(activeChart){activeChart.destroy();activeChart=null;} }
+
+function switchChart(t,btn){chartType=t;document.querySelectorAll('.charttabs:first-of-type .ctab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderChart();}
+function switchRange(r,btn){chartRange=r;document.querySelectorAll('.charttabs:last-of-type .ctab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderChart();}
+
+function renderChart(){
+  const s = allStocks.find(x => x.code === modalCode); if(!s) return;
+  if(activeChart){activeChart.destroy();activeChart=null;}
+  const ctx = document.getElementById('stockChart').getContext('2d');
+  const pts = chartRange==='1d'?30:chartRange==='5d'?40:22;
+  let p = (s.open||s.close)*0.97;
+  const ohlc = Array.from({length:pts},()=>{const o=p;const h=+(o+Math.random()*o*.025).toFixed(2);const l=+(o-Math.random()*o*.02).toFixed(2);const c=+(l+(Math.random()*(h-l))).toFixed(2);p=c;return{o,h,l,c};});
+  ohlc[ohlc.length-1].c=s.close; ohlc[ohlc.length-1].h=s.high||s.close; ohlc[ohlc.length-1].l=s.low||s.close;
+  const labels=ohlc.map((_,i)=>{if(chartRange==='1d'){const h=9+Math.floor(i*(270/pts)/60);const m=Math.round((i*(270/pts))%60);return `${h}:${String(m).padStart(2,'0')}`;}return `D${i+1}`;});
+  const upC='rgba(0,229,153,.85)',downC='rgba(255,64,96,.85)';
+  const opts={responsive:true,maintainAspectRatio:false,animation:{duration:200},plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(13,17,23,.95)',titleColor:'#d0dcea',bodyColor:'#6b7fa0',borderColor:'#1c2535',borderWidth:1}},scales:{x:{grid:{color:'rgba(28,37,53,.8)'},ticks:{color:'#384558',font:{family:'JetBrains Mono',size:9},maxTicksLimit:10}},y:{grid:{color:'rgba(28,37,53,.8)'},ticks:{color:'#384558',font:{family:'JetBrains Mono',size:9}},position:'right'}}};
+  if(chartType==='line'){const closes=ohlc.map(d=>d.c);const grad=ctx.createLinearGradient(0,0,0,260);grad.addColorStop(0,'rgba(61,142,248,.3)');grad.addColorStop(1,'rgba(61,142,248,0)');activeChart=new Chart(ctx,{type:'line',data:{labels,datasets:[{data:closes,borderColor:'var(--accent)',backgroundColor:grad,borderWidth:2,pointRadius:0,fill:true,tension:.3}]},options:opts});}
+  else if(chartType==='candle'){const cols=ohlc.map(d=>d.c>=d.o?upC:downC);activeChart=new Chart(ctx,{type:'bar',data:{labels,datasets:[{label:'W',data:ohlc.map(d=>[d.l,d.h]),backgroundColor:cols,borderColor:cols,borderWidth:1,barPercentage:.1},{label:'B',data:ohlc.map(d=>[Math.min(d.o,d.c),Math.max(d.o,d.c)]),backgroundColor:cols,borderColor:cols,borderWidth:1,barPercentage:.6}]},options:{...opts,parsing:false}});}
+  else{const vols=ohlc.map(()=>Math.floor(Math.random()*8000+500));activeChart=new Chart(ctx,{type:'bar',data:{labels,datasets:[{data:vols,backgroundColor:ohlc.map(d=>d.c>=d.o?upC:downC),borderRadius:2}]},options:{...opts,plugins:{legend:{display:false}}}});}
+}
+
+// ══ NAV & CONTROLS ══
+// switchPage overridden in analysis section
+function switchFilter(f,btn){curFilter=f;document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');renderStockTable();}
+function radarFilter(f,btn){radarFil=f;document.querySelectorAll('.rfil').forEach(t=>t.classList.remove('active'));btn.classList.add('active');renderRadar();}
+function sortBy(field){if(sortField===field)sortAsc=!sortAsc;else{sortField=field;sortAsc=false;}document.querySelectorAll('.stbl thead th').forEach(th=>{th.classList.remove('sorted');if(th.id==='th-'+field)th.classList.add('sorted');});renderStockTable();}
+function filterStocks(){searchQ=document.getElementById('searchInput').value;renderStockTable();}
+function toggleWL(code,e){e.stopPropagation();if(watchlist.includes(code))watchlist=watchlist.filter(c=>c!==code);else watchlist.push(code);localStorage.setItem('twlive_wl',JSON.stringify(watchlist));renderStockTable();renderWatchlist();}
+function addWL(){const inp=document.getElementById('wlInput');const code=inp.value.trim().toUpperCase();if(!code)return;if(!watchlist.includes(code)){watchlist.push(code);localStorage.setItem('twlive_wl',JSON.stringify(watchlist));}inp.value='';renderWatchlist();}
+function removeWL(code){watchlist=watchlist.filter(c=>c!==code);localStorage.setItem('twlive_wl',JSON.stringify(watchlist));renderStockTable();renderWatchlist();}
+function addPortfolio(){const code=document.getElementById('pCode').value.trim().toUpperCase();const shares=parseInt(document.getElementById('pShares').value);const cost=parseFloat(document.getElementById('pCost').value);if(!code||!shares||!cost)return;portfolio=portfolio.filter(p=>p.code!==code);portfolio.push({code,shares,cost});localStorage.setItem('twlive_port',JSON.stringify(portfolio));document.getElementById('pCode').value='';document.getElementById('pShares').value='';document.getElementById('pCost').value='';renderPortfolio();}
+function removePort(code){portfolio=portfolio.filter(p=>p.code!==code);localStorage.setItem('twlive_port',JSON.stringify(portfolio));renderPortfolio();}
+
+// ══ CLOCK ══
+function isOpen(){const n=new Date();if(n.getDay()===0||n.getDay()===6)return false;const m=n.getHours()*60+n.getMinutes();return m>=9*60&&m<13*60+30;}
+function updateClock(){
+  const n=new Date();
+  document.getElementById('clock').textContent=n.toLocaleTimeString('zh-TW');
+  const days=['日','一','二','三','四','五','六'];
+  document.getElementById('dateline').textContent=`${n.getFullYear()}/${String(n.getMonth()+1).padStart(2,'0')}/${String(n.getDate()).padStart(2,'0')} 週${days[n.getDay()]}`;
+  const open=isOpen();
+  document.getElementById('mstatus').className='mstatus '+(open?'open':'closed');
+  document.getElementById('stext').textContent=open?'OPEN':'CLOSED';
+}
+
+// ══ BOOT ══
+updateClock();
+setInterval(updateClock, 1000);
+initApp();
+// 盤中每 60 秒自動更新，收盤後 10 分鐘更新
+setInterval(() => { if(apiConnected) refreshAll(); }, isOpen() ? 60000 : 600000);
+
+// ════════════════════════════════
+// ANALYSIS PAGE
+// ════════════════════════════════
+let equityChart = null;
+
+function switchPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.ntab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'radar')    renderRadar();
+  if (id === 'portfolio') renderPortfolio();
+  if (id === 'flow')     renderFlowPage();
+  if (id === 'analysis') loadAnalysis();
+}
+
+function log2(msg) {
+  const el = document.getElementById('trainLog');
+  if (!el) return;
+  const ts = new Date().toLocaleTimeString('zh-TW');
+  el.textContent += `[${ts}] ${msg}
+`;
+  el.scrollTop = el.scrollHeight;
+}
+
+async function loadAnalysis() {
+  log2('載入模型權重...');
+  try {
+    const r = await apiFetch('/api/analysis/weights');
+    renderWeights(r);
+    log2('✅ 權重載入完成');
+  } catch(e) { log2('⚠️ 無法載入權重: ' + e.message); }
+}
+
+async function trainModel() {
+  const btn = document.getElementById('trainBtn');
+  const icon = document.getElementById('trainIcon');
+  btn.disabled = true; icon.textContent = '⏳';
+  document.getElementById('trainLog').textContent = '';
+  log2('🚀 開始訓練模型...');
+  log2('📡 取得歷史 K 線資料...');
+  try {
+    const r = await apiFetch('/api/analysis/train?hold_days=5&blend=0.4');
+    log2('✅ 訓練完成！');
+    if (r.regression) {
+      const rep = r.regression.report || {};
+      log2(`📊 R² = ${r.regression.regression?.r_squared ?? '--'} (${rep.quality ?? ''})`);
+      log2(`🏆 最重要因子: ${(rep.top_factors || []).join(', ')}`);
+      if (rep.suggestion) log2(`💡 ${rep.suggestion}`);
+      renderRegressionResult(r.regression);
+    }
+    if (r.backtest && r.backtest.summary) {
+      const s = r.backtest.summary;
+      log2(`📈 回測勝率: ${s.win_rate}% | 平均報酬: ${s.avg_return_pct}% | 夏普: ${s.sharpe_ratio}`);
+      renderBacktest(r.backtest);
+    }
+    if (r.new_weights) {
+      log2('💾 模型權重已更新');
+      renderWeights({ weights: r.new_weights });
+    }
+  } catch(e) {
+    log2('❌ 訓練失敗: ' + e.message);
+  }
+  btn.disabled = false; icon.textContent = '⚡';
+}
+
+async function trainHistorical() {
+  const btn = document.getElementById('histBtn');
+  const icon = document.getElementById('histIcon');
+  btn.disabled = true; icon.textContent = '⏳';
+  document.getElementById('trainLog').textContent = '';
+  log2('📚 開始歷史資料訓練（真實K線）...');
+  log2('⏳ 正在爬取 8 支股票 × 3 個月 K 線，約需 20-60 秒...');
+  log2('📡 Step 1: 爬取 K 線...');
+  // 顯示進度心跳
+  let dotCount = 0;
+  const heartbeat = setInterval(() => {
+    dotCount++;
+    const steps = ['爬取K線中', '建立樣本中', '跑迴歸中', '更新權重中'];
+    const step = steps[Math.min(Math.floor(dotCount/5), steps.length-1)];
+    document.getElementById('trainLog').lastChild && 
+      (document.getElementById('trainLog').lastChild.textContent = `  ${step}${'·'.repeat(dotCount % 4 + 1)}`);
+  }, 3000);
+  try {
+    const r = await apiFetch('/api/analysis/train/historical?months=3&hold_days=5&blend=0.3&n_stocks=8');
+    clearInterval(heartbeat);
+    if (!r) {
+      log2('❌ 連線逾時或網路錯誤，請重試');
+      log2('💡 提示：訓練需要 30-90 秒，請耐心等待');
+      return;
+    }
+    if (!r.success) {
+      log2('❌ 訓練失敗: ' + (r.error || JSON.stringify(r).slice(0,100)));
+      return;
+    }
+    const ds = r.data_summary || {};
+    log2(`✅ 訓練完成！共 ${ds.n_samples} 筆真實樣本 (${ds.n_stocks} 支股票 × ${ds.months} 個月 K 線)`);
+    log2(`📊 樣本中 ${ds.pct_positive}% 的持有期報酬為正`);
+    if (r.regression) {
+      const rep = r.regression.report || {};
+      const reg = r.regression.regression || {};
+      log2(`📈 R² = ${reg.r_squared} (${rep.quality || ''})`);
+      log2(`🔑 注意：這是真實資料的R²，比合成資料低是正常的`);
+      log2(`🏆 最重要因子: ${(rep.top_factors || []).join(', ')}`);
+      if (rep.suggestion) log2(`💡 ${rep.suggestion}`);
+      renderRegressionResult(r.regression);
+    }
+    if (r.backtest && r.backtest.summary) {
+      const s = r.backtest.summary;
+      log2(`📊 回測勝率: ${s.win_rate}% | 平均報酬: ${s.avg_return_pct}% | 夏普: ${s.sharpe_ratio}`);
+      log2(`📉 最大回撤: ${s.max_drawdown_pct}%`);
+      renderBacktest(r.backtest);
+    }
+    if (r.new_weights) {
+      log2('💾 模型權重已根據真實資料更新');
+      renderWeights({ weights: r.new_weights });
+    }
+    log2('');
+    log2('🎯 下次飆股雷達評分將使用更新後的權重');
+  } catch(e) {
+    clearInterval(heartbeat);
+    log2('❌ 訓練失敗: ' + e.message);
+  }
+  btn.disabled = false; icon.textContent = '📚';
+}
+
+async function resetWeights() {
+  try {
+    const r = await apiFetch('/api/analysis/weights/reset', null, 'POST');
+    renderWeights({ weights: r.weights });
+    log2('↺ 權重已重設為預設值');
+  } catch(e) { log2('⚠️ 重設失敗: ' + e.message); }
+}
+
+function renderWeights(data) {
+  const w = data?.weights || {};
+  const updatedAt = data?.updated_at ? new Date(data.updated_at).toLocaleString('zh-TW') : '';
+  const el = document.getElementById('weightsUpdatedAt');
+  if (el && updatedAt) el.textContent = updatedAt;
+  const tbl = document.getElementById('weightsTable');
+  if (!tbl) return;
+  const LABELS = {
+    foreign_net_norm:  '外資淨買 (標準化)',
+    trust_net_norm:    '投信淨買 (標準化)',
+    dealer_net_norm:   '自營商',
+    mom_pct:           '月增率',
+    yoy_pct:           '年增率',
+    rsi_score:         'RSI 健康程度',
+    macd_signal:       'MACD 信號',
+    vol_ratio:         '量比',
+    above_ma20:        '站上 MA20',
+    ma_cross:          'MA 黃金交叉',
+  };
+  const sorted = Object.entries(w).sort((a, b) => b[1] - a[1]);
+  tbl.innerHTML = sorted.map(([k, v]) => {
+    const pct = Math.round(v * 100);
+    const bar = `<div style="height:4px;background:var(--accent);border-radius:2px;width:${Math.min(pct * 3, 100)}%;margin-top:3px;"></div>`;
+    return `<tr><td style="color:var(--text)">${LABELS[k] || k}</td>
+      <td style="text-align:right;color:var(--accent)">${(v * 100).toFixed(1)}%</td>
+      <td style="width:80px">${bar}</td></tr>`;
+  }).join('');
+}
+
+function renderRegressionResult(data) {
+  if (!data) return;
+  const reg = data.regression || {};
+  document.getElementById('metrR2').textContent = (reg.r_squared ?? '--');
+  document.getElementById('metrQuality').textContent = data.report?.quality || '--';
+
+  const factors = data.factor_table || [];
+  const maxCoef = Math.max(...factors.map(f => f.abs_coef), 0.001);
+  const container = document.getElementById('factorBars');
+  if (!container) return;
+  container.innerHTML = factors.slice(0, 8).map(f => {
+    const pct = Math.round((f.abs_coef / maxCoef) * 100);
+    const clr = f.coefficient > 0 ? 'var(--up)' : 'var(--dn)';
+    return `<div class="factor-row">
+      <div class="factor-name">${f.factor.replace(/_/g,' ')}</div>
+      <div class="factor-bar-bg"><div class="factor-bar-fill" style="width:${pct}%;background:${clr}"></div></div>
+      <div class="factor-coef" style="color:${clr}">${f.coefficient > 0 ? '+' : ''}${f.coefficient.toFixed(4)}</div>
+      <div class="factor-dir">${f.direction}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderBacktest(data) {
+  if (!data || !data.summary) return;
+  const s = data.summary;
+  const dirW  = s.win_rate >= 50 ? 'var(--up)' : 'var(--dn)';
+  const dirR  = s.avg_return_pct >= 0 ? 'var(--up)' : 'var(--dn)';
+  const dirSh = s.sharpe_ratio >= 1 ? 'var(--gold)' : s.sharpe_ratio >= 0 ? 'var(--text)' : 'var(--dn)';
+
+  document.getElementById('metrWR').textContent = s.win_rate + '%';
+  document.getElementById('metrWR').style.color = dirW;
+  document.getElementById('metrTrades').textContent = `${s.total_trades} 筆交易`;
+  document.getElementById('metrAvgRet').textContent = (s.avg_return_pct >= 0 ? '+' : '') + s.avg_return_pct + '%';
+  document.getElementById('metrAvgRet').style.color = dirR;
+  document.getElementById('metrHoldDays').textContent = `持有 ${s.hold_days} 日均值`;
+  document.getElementById('metrSharpe').textContent = s.sharpe_ratio;
+  document.getElementById('metrSharpe').style.color = dirSh;
+  document.getElementById('metrDD').textContent = `最大回撤: ${s.max_drawdown_pct}%`;
+
+  // Equity chart
+  const equity = data.equity_curve || [];
+  if (equity.length > 1) {
+    const drawChart = () => {
+      const canvas = document.getElementById('equityChart');
+      if (!canvas) return;
+      if (typeof Chart === 'undefined') return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      if (equityChart) { try { equityChart.destroy(); } catch(e){} equityChart = null; }
+      const labels = equity.map((_, i) => i === 0 ? '起始' : `T${i}`);
+      const final  = equity[equity.length - 1];
+      const lineColor = final >= 1 ? 'rgba(52,211,153,.9)' : 'rgba(248,113,113,.9)';
+      const grad = ctx.createLinearGradient(0, 0, 0, 180);
+      grad.addColorStop(0, final >= 1 ? 'rgba(52,211,153,.3)' : 'rgba(248,113,113,.3)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      equityChart = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets: [{
+          data: equity, borderColor: lineColor, backgroundColor: grad,
+          borderWidth: 2, pointRadius: 0, fill: true, tension: 0.3,
+        }, {
+          data: equity.map(() => 1.0), borderColor: 'rgba(100,120,150,.4)',
+          borderWidth: 1, borderDash: [4,4], pointRadius: 0, fill: false,
+        }]},
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: { duration: 600 },
+          plugins: { legend: { display: false }, tooltip: {
+            backgroundColor: 'rgba(13,17,23,.95)', titleColor: '#c8d6e8', bodyColor: '#607898',
+            borderColor: '#1f2a38', borderWidth: 1,
+            callbacks: { label: ctx => ` 淨值: ${ctx.raw.toFixed(4)} (${((ctx.raw-1)*100).toFixed(2)}%)` }
+          }},
+          scales: {
+            x: { grid: { color: 'rgba(31,42,56,.8)' }, ticks: { color: '#334158', font: { family: 'IBM Plex Mono', size: 9 }, maxTicksLimit: 8 } },
+            y: { grid: { color: 'rgba(31,42,56,.8)' }, ticks: { color: '#334158', font: { family: 'IBM Plex Mono', size: 9 } }, position: 'right' }
+          }
+        }
+      });
+    };
+    // Slight delay to ensure canvas is in DOM
+    setTimeout(drawChart, 100);
+  }
+
+  // Bucket stats
+  const bs = data.bucket_stats || {};
+  const buckets = [
+    { key: '80+',   label: '🔥 80+',   color: 'var(--fire)' },
+    { key: '60-80', label: '⚡ 60-80', color: 'var(--gold)' },
+    { key: '40-60', label: '📈 40-60', color: 'var(--up)'   },
+    { key: '<40',   label: '😴 <40',   color: 'var(--flat)' },
+  ];
+  document.getElementById('bucketGrid').innerHTML = buckets.map(b => {
+    const st = bs[b.key];
+    const wr  = st ? st.win_rate + '%' : '--';
+    const ret = st ? (st.avg_return >= 0 ? '+' : '') + st.avg_return + '%' : '--';
+    const cnt = st ? st.count + ' 筆' : '';
+    return `<div class="bucket-card">
+      <div class="bucket-label">${b.label}</div>
+      <div class="bucket-wr" style="color:${b.color}">${wr}</div>
+      <div class="bucket-ret">${ret} | ${cnt}</div>
+    </div>`;
+  }).join('');
+}
+
+// Override apiFetch to support POST
+const _origApiFetch = apiFetch;
+async function apiFetch(path, params, method = 'GET') {
+  // 歷史訓練需要較長時間，給 120 秒
+  const isLongTask = path.includes('historical') || path.includes('/train');
+  const timeout = isLongTask ? 120000 : 30000;
+  try {
+    const opts = { signal: AbortSignal.timeout(timeout) };
+    if (method === 'POST') {
+      opts.method = 'POST';
+      opts.headers = { 'Content-Type': 'application/json' };
+    }
+    const r = await fetch(API_BASE + path, opts);
+    if (!r.ok) {
+      const errText = await r.text().catch(() => '');
+      throw new Error(`HTTP ${r.status}: ${errText.slice(0,100)}`);
+    }
+    return await r.json();
+  } catch(e) {
+    console.warn(`API ${path} 失敗:`, e.message);
+    if (typeof _origApiFetch === 'function' && _origApiFetch !== apiFetch) return _origApiFetch(path);
+    return null;
+  }
+}
+
+</script>
+
+
+</body></html>
